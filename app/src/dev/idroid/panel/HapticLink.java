@@ -125,6 +125,7 @@ final class HapticLink implements Closeable {
         StructPollfd poll = new StructPollfd();
         poll.fd = fd;
         poll.events = (short) OsConstants.POLLIN;
+        StructPollfd[] wait = {poll};
         try {
             while (!closed) {
                 if (detector == null) {
@@ -133,7 +134,8 @@ final class HapticLink implements Closeable {
                     else if (System.currentTimeMillis() > deadline) return;
                 }
                 int timeout = detector != null ? (detector.active() ? STOPPED_MS : -1) : 200;
-                if (Os.poll(new StructPollfd[] {poll}, timeout) == 0) {
+                poll.revents = 0;
+                if (Os.poll(wait, timeout) == 0) {
                     if (detector != null) detector.end();
                     continue;
                 }
