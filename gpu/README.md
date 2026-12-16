@@ -281,6 +281,12 @@ then reports frames delivered to the app divided by elapsed sample time.
 Where SurfaceFlinger reports presentation timestamps, the script also prints
 the rate and median and 95th-percentile frame gaps from the end of the run (up
 to 127 gaps). These are the frames Android presented on the panel layer.
+Battery temperature and SurfaceFlinger's reported refresh period are sampled
+before and after the drags. A refresh change is flagged; matching snapshots do not
+rule out refresh changes in between. Neither rate substitutes for the other:
+the script can still report presentations when the host log is inaccessible,
+or host deliveries when the panel's timestamp history is unavailable. If neither
+source has enough data, it exits unsuccessfully rather than reporting zero FPS.
 The compositor's render passes per posted command buffer, GPU time per
 completed buffer, and mean swap wait and copy times come from separate log
 intervals that can overlap the start and end of the run.

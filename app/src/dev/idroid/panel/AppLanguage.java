@@ -21,24 +21,26 @@ final class AppLanguage {
     private static final String KEY = "language";
     private static final String GUEST_KEY = "guest-language";
 
-    /** BCP 47 tags offered in Settings; "" follows Android (or the app's default). */
-    static final String[] TAGS = {"", "en-US", "tr-TR", "ja-JP", "zh-CN"};
-    /** Each language's name in itself; the first is replaced by a translated resource. */
-    private static final String[] NATIVE_NAMES = {null, "English", "Türkçe", "日本語", "简体中文"};
+    /** BCP 47 tags for the app interface; "" follows Android (or the app's default). */
+    static final String[] TAGS = {"", "en-US", "tr-TR", "ja-JP", "zh-CN", "id-ID"};
+    /** The existing guest choices; app translations need not add a guest choice. */
+    static final String[] GUEST_TAGS = {"", "en-US", "tr-TR", "ja-JP", "zh-CN"};
+    /** Each app language's name in itself; the first is replaced by a translated resource. */
+    private static final String[] NATIVE_NAMES = {null, "English", "Türkçe", "日本語", "简体中文", "Bahasa Indonesia"};
 
     private AppLanguage() { }
 
     static String saved(Context c) {
         String tag = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "");
-        return indexOf(tag) >= 0 ? tag : "";
+        return indexOf(TAGS, tag) >= 0 ? tag : "";
     }
 
     static int selected(Context c) {
-        return Math.max(0, indexOf(saved(c)));
+        return Math.max(0, indexOf(TAGS, saved(c)));
     }
 
     static void save(Context c, String tag) {
-        int i = indexOf(tag);
+        int i = indexOf(TAGS, tag);
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString(KEY, i >= 0 ? tag : "").apply();
     }
@@ -56,23 +58,24 @@ final class AppLanguage {
 
     static String guest(Context c) {
         String tag = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(GUEST_KEY, "");
-        return indexOf(tag) >= 0 ? tag : "";
+        return indexOf(GUEST_TAGS, tag) >= 0 ? tag : "";
     }
 
     static int guestSelected(Context c) {
-        return Math.max(0, indexOf(guest(c)));
+        return Math.max(0, indexOf(GUEST_TAGS, guest(c)));
     }
 
     static void saveGuest(Context c, String tag) {
-        int i = indexOf(tag);
+        int i = indexOf(GUEST_TAGS, tag);
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString(GUEST_KEY, i >= 0 ? tag : "").apply();
     }
 
     static String[] guestLabels(Context c) {
-        String[] labels = new String[TAGS.length];
+        String[] labels = new String[GUEST_TAGS.length];
         labels[0] = c.getString(R.string.settings_language_guest_system);
-        for (int i = 1; i < TAGS.length; i++) labels[i] = NATIVE_NAMES[i];
+        for (int i = 1; i < GUEST_TAGS.length; i++)
+            labels[i] = NATIVE_NAMES[indexOf(TAGS, GUEST_TAGS[i])];
         return labels;
     }
 
@@ -135,9 +138,9 @@ final class AppLanguage {
                 || !have.getCountry().equals(want.getCountry());
     }
 
-    private static int indexOf(String tag) {
+    private static int indexOf(String[] tags, String tag) {
         if (tag == null) return 0;
-        for (int i = 0; i < TAGS.length; i++) if (TAGS[i].equals(tag)) return i;
+        for (int i = 0; i < tags.length; i++) if (tags[i].equals(tag)) return i;
         return -1;
     }
 }

@@ -33,13 +33,20 @@ final class NetworkLink extends ConnectivityManager.NetworkCallback {
     static synchronized void start(Context context, File home) {
         ConnectivityManager cm = context.getApplicationContext().getSystemService(ConnectivityManager.class);
         if (cm == null || (current != null && current.file.getParentFile().equals(home))) return;
+        NetworkLink link = new NetworkLink(home);
         try {
             if (current != null) cm.unregisterNetworkCallback(current);
-            current = new NetworkLink(home);
-            current.active = cm.getActiveNetwork();
-            current.write(current.active == null ? null : cm.getLinkProperties(current.active));
-            cm.registerDefaultNetworkCallback(current);
+            // Subscribe before taking the initial snapshot. A default lost
+            // during the lookup must still deliver its loss to this listener.
+            // The callbacks and this seed use the same class monitor.
+            cm.registerDefaultNetworkCallback(link);
+            current = link;
+            link.active = cm.getActiveNetwork();
+            link.write(link.active == null ? null : cm.getLinkProperties(link.active));
         } catch (RuntimeException e) {
+            if (current == link) {
+                try { cm.unregisterNetworkCallback(link); } catch (RuntimeException ignored) { }
+            }
             current = null;
             Log.w("iDroid", "Default network unavailable", e);
         }

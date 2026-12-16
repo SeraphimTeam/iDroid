@@ -41,6 +41,10 @@ final class HapticDetector {
 
     private final Sink sink;
     private final int rate;
+    // The input rate is fixed for a connection. Convert the timing windows once
+    // rather than in the per-sample detector.
+    private final long leadSamples, rattleSamples, quietSamples, steadySamples;
+    private final long attackSamples, updateSamples, swingSamples, againSamples;
     private long now;            // samples so far
     private long started = -1;   // the event's first sample; -1: none
     private long lastLoud;       // the last sample above the floor
@@ -56,12 +60,34 @@ final class HapticDetector {
 
     HapticDetector(int rate, Sink sink) {
         this.rate = rate;
+        quietSamples = ms(QUIET_MS);
+        rattleSamples = ms(RATTLE_MS);
+        updateSamples = ms(UPDATE_MS);
+        swingSamples = ms(SWING_MS);
+        againSamples = ms(AGAIN_MS);
+        leadSamples = ms(LEAD_MS);
+        attackSamples = ms(ATTACK_MS);
+        steadySamples = ms(STEADY_MS);
         this.sink = sink;
     }
 
     /** 16-bit little-endian samples, in the first `length` bytes. */
     void feed(byte[] pcm, int length) {
-        for (int i = 0; i + 1 < length; i += 2) sample((short) (pcm[i] & 0xff | pcm[i + 1] << 8));
+        int i = 0;
+        if (started < 0) {
+            // An idle detector only advances the sample clock on silent input.
+            // Skip four exact-zero samples at a time without losing their time.
+            while (i <= length - 8 &&
+                    (pcm[i] | pcm[i + 1] | pcm[i + 2] | pcm[i + 3] |
+                    pcm[i + 4] | pcm[i + 5] | pcm[i + 6] | pcm[i + 7]) == 0) i += 8;
+            while (i + 1 < length && Math.abs(sampleAt(pcm, i)) < FLOOR) i += 2;
+            now += i / 2;
+        }
+        for (; i + 1 < length; i += 2) sample(sampleAt(pcm, i));
+    }
+
+    private static short sampleAt(byte[] pcm, int i) {
+        return (short) (pcm[i] & 0xff | pcm[i + 1] << 8);
     }
 
     /** An event is under way: silence is still to end it. */
@@ -89,11 +115,11 @@ final class HapticDetector {
             lobeSign = v < 0 ? -1 : 1;
             sustained = false;
             pitch = 0;
-        } else if (t - lastLoud > ms(QUIET_MS)) {
+        } else if (t - lastLoud > quietSamples) {
             end();
             return;
         }
-        if (tapPeak == 0 && previousPeak >= FAINT && t - started >= ms(RATTLE_MS)) tap(previousPeak, pitch);
+        if (tapPeak == 0 && previousPeak >= FAINT && t - started >= rattleSamples) tap(previousPeak, pitch);
         int sign = level < FLOOR ? 0 : v < 0 ? -1 : 1;
         if (sign != lobeSign && lobeSign != 0) endLobe(t);
         if (sign != lobeSign) {
@@ -106,11 +132,11 @@ final class HapticDetector {
             lobeTop = t;
         }
         windowPeak = Math.max(windowPeak, level);
-        if (tapPeak != 0 && t - windowStart >= ms(UPDATE_MS)) {
+        if (tapPeak != 0 && t - windowStart >= updateSamples) {
             int latest = Math.max(previousPeak, lobePeak);
             if (sustained) {
                 sustain(t, windowPeak);
-            } else if (t - lastLoud <= ms(SWING_MS) && latest >= STEADY * windowPeak) {
+            } else if (t - lastLoud <= swingSamples && latest >= STEADY * windowPeak) {
                 sustain(t, latest);
             } else {
                 windowPeak = 0;
@@ -129,7 +155,7 @@ final class HapticDetector {
 
     private void sustain(long t, int peak) {
         float strength = Math.min(1, peak / FULL);
-        if (!sustained || Math.abs(strength - told) > 0.08f || t - toldAt >= ms(AGAIN_MS)) {
+        if (!sustained || Math.abs(strength - told) > 0.08f || t - toldAt >= againSamples) {
             sink.sustain(strength, pitch);
             told = strength;
             toldAt = t;
@@ -146,14 +172,14 @@ final class HapticDetector {
         pitch = pitch == 0 ? hz : pitch + (hz - pitch) / 8;
         boolean first = tapPeak == 0;
         int highest = first ? Math.max(lobePeak, previousPeak) : lobePeak;
-        if (first && (highest < FAINT && t - started < ms(LEAD_MS)
-                || hz >= HIGHEST_HZ && t - started < ms(RATTLE_MS))) {
+        if (first && (highest < FAINT && t - started < leadSamples
+                || hz >= HIGHEST_HZ && t - started < rattleSamples)) {
             previousPeak = highest;
             return;
         }
-        if (first || t - lastTap >= ms(ATTACK_MS) && lobePeak > 2 * previousPeak && !sustained) {
+        if (first || t - lastTap >= attackSamples && lobePeak > 2 * previousPeak && !sustained) {
             tap(highest, hz);
-        } else if (!sustained && t - lastTap >= ms(STEADY_MS) && lobePeak >= 0.75f * Math.max(tapPeak, previousPeak)) {
+        } else if (!sustained && t - lastTap >= steadySamples && lobePeak >= 0.75f * Math.max(tapPeak, previousPeak)) {
             sustain(t, lobePeak);
         }
         previousPeak = lobePeak;

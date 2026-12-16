@@ -547,7 +547,7 @@ public final class SettingsActivity extends Activity {
     private void chooseGuestLanguage() {
         String[] labels = AppLanguage.guestLabels(this);
         ui.choose(getString(R.string.settings_language_guest), labels, AppLanguage.guestSelected(this), which -> {
-            AppLanguage.saveGuest(this, AppLanguage.TAGS[which]);
+            AppLanguage.saveGuest(this, AppLanguage.GUEST_TAGS[which]);
             render();
         });
     }

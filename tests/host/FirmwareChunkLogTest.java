@@ -5,6 +5,7 @@ import java.io.File;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Arrays;
 
 public final class FirmwareChunkLogTest {
     private static void resume(File list, String before, String next, String expected) throws Exception {
@@ -16,9 +17,21 @@ public final class FirmwareChunkLogTest {
         if (!expected.equals(actual)) throw new AssertionError("after resume: " + actual);
     }
 
+    private static void read(File list, String content, String... expected) throws Exception {
+        Files.write(list.toPath(), content.getBytes(StandardCharsets.US_ASCII));
+        String[] actual = FirmwareChunkLog.records(list);
+        if (!Arrays.equals(expected, actual))
+            throw new AssertionError("complete records: " + Arrays.toString(actual));
+    }
+
     public static void main(String[] args) throws Exception {
         File list = File.createTempFile("firmware", ".chunks");
         try {
+            read(list, "");
+            read(list, "12+3");
+            read(list, "4\n12+3", "4");
+            read(list, "4\n12+3\n12", "4", "12+3");
+            read(list, "4\n12+3\n12\n", "4", "12+3", "12");
             resume(list, "0\n1", "2\n", "0\n2\n");
             resume(list, "5\n3+40\n3+6", "7\n", "5\n3+40\n7\n");
             resume(list, "8+", "4+20\n", "4+20\n");

@@ -23,6 +23,9 @@ final class CameraYuv {
         plane(y, yRow, yPixel, dst, start, width, height, 1);
         if ((rotation == 0 || rotation == 180) && uPixel == vPixel && (uPixel == 1 || uPixel == 2)) {
             chroma(u, uRow, v, vRow, uPixel, dst, uv);
+        } else if ((rotation == 90 || rotation == 270)
+                && uPixel == vPixel && (uPixel == 1 || uPixel == 2)) {
+            chromaQuarterTurn(u, uRow, v, vRow, uPixel, dst, uv);
         } else {
             plane(u, uRow, uPixel, dst, uv, width / 2, height / 2, 2);
             plane(v, vRow, vPixel, dst, uv + 1, width / 2, height / 2, 2);
@@ -102,6 +105,40 @@ final class CameraYuv {
                 }
             }
             at += rotation == 180 ? -width : width;
+        }
+    }
+
+    private void chromaQuarterTurn(ByteBuffer u, int uRow, ByteBuffer v, int vRow, int pixel,
+                                   byte[] dst, int at) {
+        int w = width / 2, h = height / 2;
+        // Transpose both planes in the same tile so each output U/V pair is written together.
+        // Leave out end padding: a plane may end immediately after its last valid sample.
+        int stride = w * pixel, count = stride - pixel + 1, rows = ROWS / pixel;
+        int vStart = stride * rows;
+        int firstU = u.position(), firstV = v.position();
+        int dx = height, dy = -2;
+        if (rotation == 90) at += height - 2;
+        else {
+            at += (w - 1) * height;
+            dx = -dx;
+            dy = 2;
+        }
+        for (int top = 0; top < h; top += rows) {
+            int n = Math.min(h - top, rows);
+            for (int y = 0; y < n; y++) {
+                u.position(firstU + (top + y) * uRow);
+                v.position(firstV + (top + y) * vRow);
+                u.get(scratch, y * stride, count);
+                v.get(scratch, vStart + y * stride, count);
+            }
+            for (int x = 0; x < w; x++) {
+                int out = at + dx * x, in = x * pixel;
+                for (int y = 0; y < n; y++, out += dy, in += stride) {
+                    dst[out] = scratch[in];
+                    dst[out + 1] = scratch[vStart + in];
+                }
+            }
+            at += dy * n;
         }
     }
 

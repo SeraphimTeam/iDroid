@@ -1,0 +1,15 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="files_root_files">Di iPhone Saya</string>
+    <string name="files_root_files_summary">Penyimpanan aplikasi File di iOS</string>
+    <string name="files_root_mobile">Folder pengguna iOS</string>
+    <string name="files_root_mobile_summary">Semua data pengguna iOS. Berhati-hatilah saat mengubahnya.</string>
+    <string name="send_target">Kirim ke iOS</string>
+    <string name="send_no_files_app">Buka aplikasi File di iOS terlebih dahulu, lalu kirim ulang.</string>
+    <string name="send_folder">Dari Android</string>
+    <plurals name="send_files_done">
+        <item quantity="other">%1$d dari %2$d file ditambahkan ke folder Dari Android</item>
+    </plurals>
+    <string name="send_to_android_channel">File dari iOS</string>
+    <string name="send_to_android_received">Diterima dari iOS (Download/iOS)</string>
+</resources>

@@ -89,6 +89,20 @@ public final class CameraYuvTest {
                 }
             }
         }
+        // Quarter-turn chroma tiles are 16 rows for planar, 8 for interleaved.
+        // Exercise the tile boundary and exact plane limits in both directions.
+        for (int rotation : new int[]{90, 270}) {
+            for (int pixel : new int[]{1, 2}) {
+                for (int h : new int[]{32 / pixel - 2, 32 / pixel, 32 / pixel + 2, 64 / pixel + 2}) {
+                    CameraYuv converter = new CameraYuv(46, h, rotation);
+                    check(converter, 46, h, rotation, 7, pixel, 0);
+                    if (pixel == 2) {
+                        check(converter, 46, h, rotation, 7, pixel, 1);
+                        check(converter, 46, h, rotation, 7, pixel, -1);
+                    }
+                }
+            }
+        }
         System.out.println("CameraYuv OK");
     }
 }

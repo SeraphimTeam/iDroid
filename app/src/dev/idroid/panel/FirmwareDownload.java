@@ -5,7 +5,6 @@ package dev.idroid.panel;
 import android.content.Context;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
@@ -119,16 +118,14 @@ final class FirmwareDownload {
             for (int i = 0; i < got.length; i++) got[i] = Math.max(0, Math.min(chunkSize(size, i), have - i * CHUNK));
             return got;
         }
-        String text;
+        String[] records;
         try {
-            text = new String(readAll(list), StandardCharsets.US_ASCII);
+            records = FirmwareChunkLog.records(list);
         } catch (IOException e) {
             Log.w(TAG, "cannot read " + list, e);
             return got;
         }
-        // Only lines ended by a newline: one cut short when the app was ended ("1" of "12",
-        // "12+3" of "12+33554432") says more than is there. What it was about is fetched again.
-        for (String line : text.substring(0, text.lastIndexOf('\n') + 1).split("\n")) {
+        for (String line : records) {
             try {
                 int plus = line.indexOf('+');
                 int i = Integer.parseInt(plus < 0 ? line : line.substring(0, plus));
@@ -608,19 +605,6 @@ final class FirmwareDownload {
         }
         if (total != size) throw new Failed("short deflated member", false);
         return crc.getValue();
-    }
-
-    private static byte[] readAll(File f) throws IOException {
-        try (InputStream in = new FileInputStream(f)) {
-            return readAll(in);
-        }
-    }
-
-    private static byte[] readAll(InputStream in) throws IOException {
-        ByteArrayOutputStream all = new ByteArrayOutputStream();
-        byte[] buf = new byte[65536];
-        for (int n; (n = in.read(buf)) > 0; ) all.write(buf, 0, n);
-        return all.toByteArray();
     }
 
     // ---- HTTP ----

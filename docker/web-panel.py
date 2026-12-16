@@ -172,14 +172,37 @@ KEY_CODES = {
 }
 
 
-def recv_exact(sock: socket.socket, n: int) -> bytes:
+def recv_exact(sock: socket.socket, n: int) -> bytearray:
+    # For a new frame size, grow only as bytes arrive; a header alone does not
+    # allocate the full advertised frame.
     buf = bytearray()
     while len(buf) < n:
         chunk = sock.recv(min(1 << 20, n - len(buf)))
         if not chunk:
             raise EOFError("panel link closed")
         buf += chunk
-    return bytes(buf)
+    return buf
+
+
+def recv_exact_into(sock: socket.socket, buf: bytearray) -> None:
+    left = memoryview(buf)
+    while left:
+        n = sock.recv_into(left)
+        if not n:
+            raise EOFError("panel link closed")
+        left = left[n:]
+
+
+def encode_frame(w: int, h: int, rgba: bytearray) -> bytes:
+    # The JPEG path ignores alpha. RGBX lets Pillow map the receive buffer in
+    # place, without converting a full-size image to RGB before scaling it.
+    img = Image.frombuffer("RGBX", (w, h), rgba, "raw", "RGBX", 0, 1)
+    if w > 720:
+        nh = int(h * 720 / w)
+        img = img.resize((720, nh), Image.Resampling.BILINEAR)
+    out = io.BytesIO()
+    img.save(out, format="JPEG", quality=82)
+    return out.getvalue()
 
 
 class PanelBridge:
@@ -211,27 +234,7 @@ class PanelBridge:
                 with self.lock:
                     self.sock = s
                     self.connected = True
-                while True:
-                    magic, a, b, c = struct.unpack("<4I", recv_exact(s, 16))
-                    if magic == FRAME:
-                        rgba = recv_exact(s, a * b * 4)
-                        img = Image.frombytes("RGBA", (a, b), rgba).convert("RGB")
-                        # Scale down slightly if huge to keep MJPEG responsive
-                        if a > 720:
-                            nh = int(b * 720 / a)
-                            img = img.resize((720, nh), Image.Resampling.BILINEAR)
-                        out = io.BytesIO()
-                        img.save(out, format="JPEG", quality=82)
-                        jpg = out.getvalue()
-                        with self.cond:
-                            self.width = a
-                            self.height = b
-                            self.frames += 1
-                            self.jpeg = jpg
-                            self.cond.notify_all()
-                    elif magic == POWER:
-                        with self.lock:
-                            self.power = bool(a)
+                self._receive(s)
             except Exception:
                 with self.lock:
                     self.connected = False
@@ -242,6 +245,31 @@ class PanelBridge:
                     except Exception:
                         pass
                 time.sleep(1.0)
+
+    def _receive(self, s: socket.socket) -> None:
+        header = bytearray(16)
+        rgba = bytearray()
+        while True:
+            recv_exact_into(s, header)
+            magic, a, b, _ = struct.unpack("<4I", header)
+            if magic == FRAME:
+                size = a * b * 4
+                if len(rgba) == size:
+                    recv_exact_into(s, rgba)
+                else:
+                    rgba = recv_exact(s, size)
+                # Only the encoded bytes leave this thread. The next frame can
+                # overwrite the raw buffer once Pillow has finished with it.
+                jpg = encode_frame(a, b, rgba)
+                with self.cond:
+                    self.width = a
+                    self.height = b
+                    self.frames += 1
+                    self.jpeg = jpg
+                    self.cond.notify_all()
+            elif magic == POWER:
+                with self.lock:
+                    self.power = bool(a)
 
     def send_raw(self, data: bytes) -> bool:
         with self.lock:
