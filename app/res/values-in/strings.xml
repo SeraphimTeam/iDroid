@@ -119,6 +119,13 @@
     <string name="time_left">tersisa sekitar %1$s</string>
     <string name="notification_title_install">Menyiapkan firmware iOS</string>
     <string name="firmware_delete">Hapus unduhan</string>
+    <string name="staging_clean">Hapus instalasi yang belum selesai</string>
+    <string name="staging_title">Hapus instalasi %1$s yang belum selesai?</string>
+    <string name="staging_detail">Hanya file sementara hasil ekstraksi yang akan dihapus. Anda bisa melanjutkan unduhan atau menggunakan kembali IPSW lokal. Sistem yang sudah terinstal beserta datanya tetap tersimpan.</string>
+    <string name="staging_working">Menghapus file instalasi sementara…</string>
+    <string name="staging_cleared">File instalasi sementara dihapus.</string>
+    <string name="staging_failed">Sebagian file sementara masih tersisa. Coba hapus lagi.</string>
+    <string name="staging_changed">Perangkat yang dipilih atau instalasinya telah berubah. Tidak ada yang dihapus.</string>
 
 
     <string name="first_boot_title">Memulai pertama kali</string>
@@ -188,7 +195,18 @@
     <string name="settings_beta">Build beta</string>
     <string name="settings_beta_detail">Tawarkan juga build dari kode terbaru yang dibuat pada setiap perubahan</string>
     <string name="settings_beta_note">Build beta diterbitkan tanpa pengujian. Jika dinonaktifkan, versi yang terinstal tetap dipakai hingga rilis berikutnya: Android tidak menginstal versi lebih lama di atas versi lebih baru.</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_language_app">Bahasa aplikasi</string>
+    <string name="settings_language_system">Bawaan sistem</string>
+    <string name="settings_language_note">Antarmuka iDroid menggunakan bahasa ini.</string>
+    <string name="settings_language_guest">Bahasa sistem tamu</string>
+    <string name="settings_language_guest_system">Ikuti Android</string>
+    <string name="settings_language_guest_note">Sistem tamu menggunakan bahasa ini saat dimulai berikutnya.</string>
     <string name="settings_device">Perangkat</string>
+    <string name="settings_download_connections">Koneksi unduhan firmware</string>
+    <string name="settings_download_connections_help">Kecepatan tiap koneksi ke server Apple terbatas. Karena itu, beberapa bagian firmware diunduh sekaligus. Gunakan satu koneksi jika jaringan memblokir atau memperlambat unduhan paralel. Lebih sedikit koneksi mengurangi penggunaan CPU, memori, dan baterai, tetapi unduhan mungkin lebih lambat. Perubahan berlaku saat unduhan berikutnya dimulai. Jika sedang mengunduh, jeda lalu lanjutkan.</string>
+    <string name="settings_download_connections_one">1 koneksi</string>
+    <string name="settings_download_connections_many">%1$d koneksi</string>
     <string name="settings_device_current">sedang berjalan</string>
     <string name="settings_device_switch">Beralih ke %1$s?</string>
     <string name="settings_device_switch_detail">%1$s akan dimatikan; data di dalamnya tetap tersimpan. Perangkat yang belum memiliki firmware akan mengunduh firmware-nya terlebih dahulu.</string>
@@ -211,6 +229,16 @@
     <string name="settings_watch_charger">Jam di pengisi daya</string>
     <string name="settings_watch_charger_on">Mengisi daya bersama ponsel ini, dan menampilkan Mode Nakas saat dibiarkan</string>
     <string name="settings_watch_charger_off">Di pergelangan tangan, berjalan dengan baterainya sendiri</string>
+    <string name="settings_serial">Nomor seri</string>
+    <string name="settings_serial_default">%1$s (bawaan)</string>
+    <string name="settings_serial_detail">Nomor ini ditampilkan di %1$s (Pengaturan › Umum › Mengenai). Gunakan huruf dan angka saja, atau kosongkan untuk memakai nilai bawaan (%2$s). Perubahan berlaku setelah %1$s dimulai ulang.</string>
+    <string name="settings_serial_random">Acak</string>
+    <string name="settings_serial_invalid">Masukkan 1–32 karakter berupa huruf atau angka ASCII.</string>
+    <string name="settings_serial_saved">Nomor seri disimpan. Mulai ulang %1$s untuk menerapkannya.</string>
+    <string name="settings_serial_failed">Nomor seri tidak dapat disimpan: %1$s</string>
+    <string name="settings_serial_restart">Mulai ulang %1$s sekarang?</string>
+    <string name="settings_serial_restart_detail">Nomor seri baru berlaku saat sistem dimulai berikutnya. Memulai ulang %1$s akan mengakhiri sesi yang sedang berjalan.</string>
+    <string name="settings_serial_restart_now">Mulai ulang</string>
     <string name="settings_device_busy">Firmware sedang diunduh atau diinstal. Jeda atau tunggu hingga selesai terlebih dahulu.</string>
     <string name="settings_delete_system">Hapus sistem</string>
     <string name="settings_delete_system_detail">Bebaskan ruang penyimpanan yang digunakan sistem terinstal</string>
@@ -232,7 +260,9 @@
     <string name="settings_mac_trackpad">Trackpad</string>
     <string name="settings_mac_touch_external">Saat macOS ditampilkan di layar eksternal, perangkat ini berfungsi sebagai trackpad.</string>
     <string name="settings_mac_keyboard_button">Tombol keyboard mengambang</string>
-    <string name="settings_mac_keyboard_button_detail">Tampilkan tombol ⌨ di pojok kanan bawah. Anda tetap dapat membuka keyboard dari bilah atas.</string>
+    <string name="settings_mac_keyboard_button_detail">Tampilkan tombol ⌨ di pojok kanan bawah. Anda bisa membuka keyboard dari bilah atas selama pegangannya ditampilkan. Jika keduanya disembunyikan, aktifkan kembali salah satunya di Pengaturan.</string>
+    <string name="settings_mac_top_handle">Pegangan bilah pintasan atas</string>
+    <string name="settings_mac_top_handle_detail">Tampilkan pegangan untuk menarik turun bilah pintasan di tengah bagian atas bilah menu. Jika pegangan dan tombol keyboard mengambang disembunyikan, aktifkan kembali salah satunya di Pengaturan agar keyboard di layar bisa dibuka.</string>
     <string name="mac_bar_handle_desc">Buka bilah kontrol Mac</string>
     <string name="settings_refresh">Kecepatan refresh</string>
     <string name="settings_refresh_auto">Otomatis</string>
@@ -251,6 +281,8 @@
     <string name="settings_turnip_ubwc_hint">UBWC Aktif + Flag Hint</string>
     <string name="settings_turnip_ubwc">UBWC Aktif</string>
     <string name="settings_turnip_sysmem">Fallback Sysmem</string>
+    <string name="settings_performance">Indikator performa</string>
+    <string name="settings_performance_detail">FPS aktual, kecepatan refresh layar, dan target sistem tamu</string>
     <string name="settings_feedback">Laporkan masalah</string>
     <string name="settings_feedback_detail">Di GitHub: laporan bug, pertanyaan, atau saran</string>
     <string name="feedback_prefill">Buka laporan bug dengan info berikut</string>
@@ -290,6 +322,16 @@
     <string name="update_failed">Tidak dapat memeriksa: %1$s</string>
 
     <string name="diag_title">Diagnostik boot dan layar</string>
+    <string name="boot_preparing">Menyiapkan iOS · %1$d dtk</string>
+    <string name="boot_panel">Menunggu panel · %1$d dtk</string>
+    <string name="boot_frame">Menunggu gambar · %1$d dtk</string>
+    <string name="boot_home">Menunggu sinyal Layar Utama · %1$d dtk</string>
+    <string name="boot_help">%1$s\nLihat diagnostik</string>
+    <string name="boot_wait">Lanjut menunggu</string>
+    <string name="boot_hide">Sembunyikan petunjuk</string>
+    <string name="boot_restart">Mulai ulang iOS</string>
+    <string name="boot_confirm">Saat pertama kali dijalankan, iOS bisa memerlukan beberapa menit. Memulai ulang secara paksa bisa membuat pekerjaan yang belum disimpan hilang. Ringkasan proses ini disimpan di perangkat dan bisa dilihat di Diagnostik boot dan layar.</string>
+    <string name="boot_previous">Sebelum mulai ulang terakhir</string>
     <string name="diag_none">Belum ada boot lokal yang tercatat pada sesi aplikasi ini.</string>
     <string name="diag_ended">Berakhir</string>
     <string name="diag_host">RAM tersedia  %1$d / %2$d MiB\nStatus termal Android  %3$s</string>
